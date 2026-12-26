@@ -1,0 +1,42 @@
+name: Temporary ToyyDV startup patch
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/temporary-toyy-patch.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Patch startup overlay safely
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("index.html")
+          s = p.read_text(encoding="utf-8")
+          css = '#viewerNote{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:#191a1c;color:#eceef1;padding:22px}'
+          if css not in s:
+              raise SystemExit("Expected viewerNote CSS not found; aborting")
+          if '<div id="viewerNote">' not in s:
+              raise SystemExit("Expected viewerNote markup not found; aborting")
+          marker = '</div>\n<section id="gate"'
+          if marker not in s:
+              raise SystemExit("Expected viewerNote boundary not found; aborting")
+          s = s.replace(css, css + ' #viewerNote[hidden]{display:none!important}', 1)
+          s = s.replace('<div id="viewerNote">', '<div id="viewerNote" hidden>', 1)
+          s = s.replace(marker, '</div>\n<script>if(location.protocol==="file:")document.getElementById("viewerNote").hidden=false;</script>\n<section id="gate"', 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit and push patch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Fix hosted startup overlay blocking ToyyDV"
+          git push origin main
