@@ -40,3 +40,5 @@ jobs:
           git add index.html
           git commit -m "Fix hosted startup overlay blocking ToyyDV"
           git push origin main
+
+# Trigger patch workflow
