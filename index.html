@@ -334,7 +334,7 @@ dialog{max-height:calc(var(--h)*.91);overflow-y:auto;overscroll-behavior:contain
 @media(max-height:355px) and (orientation:landscape){.keys .key span{display:none}}
 @media(max-height:300px) and (orientation:landscape){#tools .circle{width:31px;height:31px}.keys .key:not(.center){min-height:30px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#viewerNote{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:#191a1c;color:#eceef1;padding:22px}
+#viewerNote{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:#191a1c;color:#eceef1;padding:22px} #viewerNote[hidden]{display:none!important}
 #viewerNote>div{max-width:27rem;padding:28px;border-radius:20px;background:#242528;border:1px solid #494b50}
 #viewerNote strong{font:italic 900 1.5rem Arial;letter-spacing:-1px}
 #viewerNote span{margin-left:12px;font:14px var(--lcd);color:#ff8e68}
@@ -798,12 +798,13 @@ dialog{max-height:calc(var(--h)*.91);overflow-y:auto;overscroll-behavior:contain
 </style>
 </head>
 <body class="off">
-<div id="viewerNote">
+<div id="viewerNote" hidden>
  <div><strong>Toyy DV</strong><span>OFFLINE</span>
  <h2>请用手机浏览器打开</h2>
  <p>如果停在这一页，请先保存文件，再到手机的「文件管理」里，选择「用其他应用打开」，选浏览器。聊天窗口里的文件预览可能无法运行相机。</p>
  <p>所有素材已内置，打开后无需联网。</p></div>
 </div>
+<script>if(location.protocol==="file:")document.getElementById("viewerNote").hidden=false;</script>
 <section id="gate" aria-label="相机关机中">
  <button id="coldImport" class="plain" aria-label="导入照片或视频" title="导入照片或视频"><i data-icon="addMedia"></i></button>
  <div id="front">
